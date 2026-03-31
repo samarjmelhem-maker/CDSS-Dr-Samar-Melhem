@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CDSS Applied Module | Informatics in Pharmacy Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#2C2C3A;--ink-soft:#5C5C6E;--ink-faint:#8E8E9E;
+  --paper:#FAF7F2;--paper-warm:#F5F0E8;--paper-cool:#F0EDE6;
+  --copper:#B87333;--copper-light:#D4A574;--copper-pale:#F8EDE0;
+  --forest:#2D6A4F;--forest-light:#40916C;--forest-pale:#D8F3DC;
+  --ruby:#C1292E;--ruby-pale:#FCEAEA;
+  --slate:#3D5A80;--slate-pale:#E8EEF4;
+  --gold:#D4A017;--gold-pale:#FFF8E1;
+  --white:#FFFFFF;
+  --border:#E4DDD4;--border-light:#EDE8E0;
+  --shadow:0 2px 8px rgba(44,44,58,0.06);
+  --shadow-md:0 4px 20px rgba(44,44,58,0.08);
+  --r:10px;--r-sm:6px;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Source Sans 3',sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;overflow-x:hidden}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;background:var(--paper);transition:opacity .6s,visibility .6s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+.splash-mark{width:80px;height:80px;border:3px solid var(--forest);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:1.5rem;font-weight:700;color:var(--forest);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.splash-h{font-family:'Lora',serif;font-size:clamp(1.4rem,3.5vw,2rem);color:var(--ink);text-align:center;margin-top:28px;line-height:1.3}
+.splash-p{color:var(--ink-soft);text-align:center;margin-top:8px;max-width:420px;font-size:.95rem}
+.splash-meta{margin-top:32px;text-align:center;font-size:.8rem;color:var(--ink-faint);line-height:1.8}
+.splash-meta strong{color:var(--ink-soft);font-weight:600}
+.splash-start{margin-top:28px;padding:14px 52px;background:var(--forest);color:#fff;border:none;border-radius:50px;font-family:'Source Sans 3';font-weight:700;font-size:.95rem;cursor:pointer;letter-spacing:.3px;transition:all .2s}
+.splash-start:hover{background:var(--forest-light);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.splash-dur{margin-top:14px;font-size:.78rem;color:var(--ink-faint)}
+
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:rgba(250,247,242,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border-light);z-index:500;display:flex;align-items:center;padding:0 24px;gap:16px}
+.topbar-brand{font-family:'Lora',serif;font-size:.88rem;font-weight:700;color:var(--forest);white-space:nowrap}
+.topbar-sep{width:1px;height:24px;background:var(--border)}
+.topbar-phase{font-size:.82rem;color:var(--ink-soft);flex:1}
+.topbar-progress{width:160px;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden}
+.topbar-progress .bar{height:100%;background:var(--forest);border-radius:3px;transition:width .4s ease}
+.topbar-dl{padding:6px 16px;background:var(--copper);color:#fff;border:none;border-radius:50px;font-family:'Source Sans 3';font-weight:700;font-size:.78rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+.topbar-dl:hover{background:var(--copper-light)}
+.menu-btn{display:none;background:none;border:none;cursor:pointer;padding:4px}
+.menu-btn svg{width:24px;height:24px;stroke:var(--ink);stroke-width:2}
+
+/* DRAWER */
+.phase-drawer{display:none;position:fixed;top:56px;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);z-index:400}
+.phase-drawer.open{display:block}
+.phase-drawer-inner{background:var(--paper);width:280px;height:100%;overflow-y:auto;padding:20px;box-shadow:var(--shadow-md)}
+.phase-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);font-size:.88rem;color:var(--ink-soft);cursor:pointer;transition:all .15s;font-weight:600}
+.phase-link:hover{background:var(--paper-warm)}
+.phase-link.active{background:var(--forest-pale);color:var(--forest)}
+.phase-link.done{color:var(--forest-light)}
+.phase-link .num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;background:var(--border-light);color:var(--ink-faint);flex-shrink:0}
+.phase-link.active .num{background:var(--forest);color:#fff}
+.phase-link.done .num{background:var(--forest-pale);color:var(--forest)}
+
+/* MAIN */
+#app{display:none;padding-top:56px}
+#app.on{display:block}
+.container{max-width:760px;margin:0 auto;padding:40px 24px 80px}
+
+/* PHASES */
+.phase{display:none;animation:fadeUp .45s ease}
+.phase.on{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.phase-label{font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.label-green{color:var(--forest)}.label-copper{color:var(--copper)}.label-slate{color:var(--slate)}.label-ruby{color:var(--ruby)}
+.phase h1{font-family:'Lora',serif;font-size:clamp(1.5rem,3vw,1.9rem);color:var(--ink);line-height:1.3;margin-bottom:6px}
+.phase .lead{font-size:1rem;color:var(--ink-soft);margin-bottom:28px;max-width:600px}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:18px;box-shadow:var(--shadow);transition:box-shadow .2s}
+.card h3{font-family:'Lora',serif;font-size:1.05rem;color:var(--ink);margin-bottom:10px}
+.card p,.card li{font-size:.9rem;color:var(--ink-soft);line-height:1.8}
+.card ul{list-style:none;margin-top:6px}
+.card ul li{padding:3px 0 3px 18px;position:relative}
+.card ul li::before{content:'';position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--forest);opacity:.4}
+
+/* CALLOUTS */
+.callout{padding:16px 20px;border-radius:var(--r-sm);margin:16px 0;font-size:.88rem;line-height:1.75}
+.callout-green{background:var(--forest-pale);border-left:3px solid var(--forest);color:#1B4332}
+.callout-copper{background:var(--copper-pale);border-left:3px solid var(--copper);color:#6B3E1F}
+.callout-ruby{background:var(--ruby-pale);border-left:3px solid var(--ruby);color:#7F1D1D}
+.callout-slate{background:var(--slate-pale);border-left:3px solid var(--slate);color:#1E3A5F}
+.callout strong{font-weight:700}
+
+/* SCENARIO */
+.scenario{background:linear-gradient(135deg,#F0EDE6 0%,#E8E2D8 100%);border:1px solid var(--border);border-radius:var(--r);padding:22px 24px;margin:20px 0;position:relative}
+.scenario::before{content:'CLINICAL SCENARIO';position:absolute;top:-10px;left:20px;background:var(--copper);color:#fff;font-size:.65rem;font-weight:700;letter-spacing:1.5px;padding:3px 12px;border-radius:50px}
+.scenario p{font-size:.9rem;color:var(--ink);line-height:1.8;margin-top:4px}
+
+/* INTERACTIVE */
+.opt-grid{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.opt{padding:13px 18px;border:2px solid var(--border);border-radius:var(--r-sm);cursor:pointer;font-size:.88rem;transition:all .2s;background:var(--white);user-select:none}
+.opt:hover{border-color:var(--forest);background:var(--forest-pale)}
+.opt.picked{border-color:var(--forest);background:var(--forest-pale);font-weight:700}
+.opt.right{border-color:var(--forest)!important;background:var(--forest-pale)!important}
+.opt.wrong{border-color:var(--ruby)!important;background:var(--ruby-pale)!important}
+.opt.dim{opacity:.55;pointer-events:none}
+.fb{margin-top:10px;padding:14px 18px;border-radius:var(--r-sm);font-size:.85rem;line-height:1.7;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--forest-pale);color:#1B4332}
+.fb.no{background:var(--ruby-pale);color:#7F1D1D}
+
+/* MATCH */
+.match-bank{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.match-chip{padding:8px 16px;border-radius:50px;font-size:.82rem;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--white);transition:all .15s;user-select:none}
+.match-chip:hover{border-color:var(--copper);background:var(--copper-pale)}
+.match-chip.used{opacity:.3;pointer-events:none}
+.match-chip.sel{outline:2px solid var(--copper);outline-offset:1px}
+.match-slot{min-height:44px;border:2px dashed var(--border);border-radius:var(--r-sm);padding:10px 16px;margin:6px 0;font-size:.88rem;color:var(--ink-faint);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.match-slot.filled{border-style:solid;border-color:var(--forest);color:var(--ink);background:var(--forest-pale)}
+.match-slot .slot-label{font-weight:700;color:var(--ink);min-width:100px}
+
+/* TABLES */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;border-radius:var(--r);overflow:hidden;margin:14px 0;font-size:.85rem;border:1px solid var(--border)}
+.tbl th{background:var(--ink);color:#fff;padding:11px 14px;text-align:left;font-weight:700;font-size:.82rem}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--border-light);color:var(--ink-soft)}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:nth-child(even) td{background:rgba(45,106,79,.02)}
+
+/* NAV */
+.phase-nav{display:flex;justify-content:space-between;align-items:center;margin-top:36px;padding-top:24px;border-top:1px solid var(--border-light)}
+.pbtn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:50px;font-family:'Source Sans 3';font-weight:700;font-size:.88rem;cursor:pointer;border:none;transition:all .2s}
+.pbtn-back{background:var(--white);color:var(--ink-soft);border:1px solid var(--border)}
+.pbtn-back:hover{border-color:var(--ink);color:var(--ink)}
+.pbtn-next{background:var(--forest);color:#fff}
+.pbtn-next:hover{background:var(--forest-light)}
+.pbtn-copper{background:var(--copper);color:#fff}
+.pbtn-copper:hover{background:var(--copper-light)}
+
+/* SCORE */
+.score-display{text-align:center;padding:32px;background:var(--white);border:1px solid var(--border);border-radius:var(--r);margin:20px 0}
+.score-display .big{font-family:'Lora',serif;font-size:3rem;font-weight:700;color:var(--forest)}
+.score-display .pct{font-size:1.1rem;color:var(--ink-soft);margin-top:4px}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .topbar-progress{display:none}
+  .topbar-brand{font-size:.8rem}
+  .topbar-phase{font-size:.78rem}
+  .menu-btn{display:block}
+  .container{padding:28px 16px 60px}
+  .phase-nav{flex-direction:column;gap:10px}
+  .pbtn{width:100%;justify-content:center}
+  .tbl{font-size:.78rem}
+  .tbl th,.tbl td{padding:8px 10px}
+  .scenario{padding:18px 16px}
+}
+@media(min-width:701px){.phase-drawer{display:none!important}}
+@media print{.topbar,.phase-nav{display:none!important}.container{padding:20px}.phase{display:block!important;page-break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-mark">Rx</div>
+  <div class="splash-h">CDSS Applied Practice Module</div>
+  <p class="splash-p">Interactive exercises reinforcing Clinical Decision Support Systems — a companion to the CDSS Foundations lecture.</p>
+  <div class="splash-meta">
+    <strong>Informatics in Pharmacy Practice</strong><br>
+    Dr. Samar J. Melhem · Assistant Professor of Digital Health &amp; Health Informatics<br>
+    School of Pharmacy · University of Jordan
+  </div>
+  <button class="splash-start" onclick="launch()">Start Module</button>
+  <div class="splash-dur">Estimated duration: 90 minutes · 9 exercises · Self-paced</div>
+</div>
+
+<div class="topbar" id="topbar" style="display:none">
+  <button class="menu-btn" onclick="toggleDrawer()"><svg viewBox="0 0 24 24" fill="none"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+  <div class="topbar-brand">CDSS Module</div>
+  <div class="topbar-sep"></div>
+  <div class="topbar-phase" id="topPhase">Exercise 1 of 9</div>
+  <div class="topbar-progress"><div class="bar" id="topBar" style="width:0%"></div></div>
+  <button class="topbar-dl" onclick="downloadDocx()">↓ .docx</button>
+</div>
+
+<div class="phase-drawer" id="drawer" onclick="if(event.target===this)toggleDrawer()">
+  <div class="phase-drawer-inner" id="drawerNav"></div>
+</div>
+
+<div id="app">
+<div class="container">
+
+<!-- P0: ORIENTATION -->
+<div class="phase" data-ph="0">
+  <p class="phase-label label-green">Orientation</p>
+  <h1>How This Module Works</h1>
+  <p class="lead">This module uses <em>different clinical examples</em> from your lecture to reinforce CDSS concepts through applied exercises.</p>
+  <div class="card">
+    <h3>Before You Begin</h3>
+    <ul>
+      <li>Complete Lecture 1 (CDSS Foundations &amp; Clinical Logic) first — this module builds on it</li>
+      <li>This module works fully offline once loaded — no internet required</li>
+      <li>Download all material as a Word document using the button in the top bar</li>
+      <li>9 exercises covering architecture, classification, logic, alert design, evaluation, and an integrated case</li>
+    </ul>
+  </div>
+  <div class="callout callout-green"><strong>Lecture Slide 3 reminder:</strong> This module and the lecture use DIFFERENT clinical examples. Completing both doubles your exposure before exams.</div>
+  <div class="phase-nav"><div></div><button class="pbtn pbtn-next" onclick="go(1)">Begin Exercise 1 →</button></div>
+</div>
+
+<!-- P1: ARCHITECTURE -->
+<div class="phase" data-ph="1">
+  <p class="phase-label label-green">Exercise 1 · Architecture</p>
+  <h1>Trace the CDSS Data Flow</h1>
+  <p class="lead">Apply the 4-component architecture (Input → Processing → Output → Clinical Decision) to a new scenario.</p>
+  <div class="scenario"><p><strong>Patient:</strong> Nadia, 68F, atrial fibrillation. Currently on warfarin 5mg daily. New order: <strong>fluconazole 200mg</strong> for oral candidiasis. INR = 2.8 (target 2.0–3.0). Allergy: sulfonamides.</p></div>
+  <div class="card"><h3>Q1: What patient data feeds into the INPUT component?</h3><p>Select <strong>all</strong> relevant inputs:</p><div class="opt-grid" id="ex1q1"></div><div class="fb" id="fb1q1"></div></div>
+  <div class="card"><h3>Q2: What does the Processing Engine detect?</h3><p>Fluconazole is a potent CYP2C9 inhibitor. Warfarin is metabolised by CYP2C9.</p><div class="opt-grid" id="ex1q2"></div><div class="fb" id="fb1q2"></div></div>
+  <div class="card"><h3>Q3: What should the OUTPUT be?</h3><p>INR already 2.8 — fluconazole will further increase it. What alert tier?</p><div class="opt-grid" id="ex1q3"></div><div class="fb" id="fb1q3"></div></div>
+  <div class="card"><h3>Q4: Clinical Decision</h3><p>Which action shows CDSS <em>enhancing</em> but not <em>replacing</em> judgment?</p><div class="opt-grid" id="ex1q4"></div><div class="fb" id="fb1q4"></div></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(0)">← Back</button><button class="pbtn pbtn-next" onclick="go(2)">Exercise 2 →</button></div>
+</div>
+
+<!-- P2: ACTIVE vs PASSIVE -->
+<div class="phase" data-ph="2">
+  <p class="phase-label label-copper">Exercise 2 · Classification</p>
+  <h1>Active or Passive CDSS?</h1>
+  <p class="lead">Classify each system. Remember: Active = automatic, no clinician request. Passive = on-demand, clinician-initiated.</p>
+  <div id="ex2Container"></div>
+  <div class="callout callout-copper" id="ex2sum" style="display:none"><strong>Key takeaway:</strong> Too many active alerts = fatigue. Too few passive resources = blind spots. The ideal CDSS combines both intelligently (Lecture Slide 7).</div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(1)">← Back</button><button class="pbtn pbtn-next" onclick="go(3)">Exercise 3 →</button></div>
+</div>
+
+<!-- P3: IF/ELSE LOGIC -->
+<div class="phase" data-ph="3">
+  <p class="phase-label label-green">Exercise 3 · Clinical Logic</p>
+  <h1>Build the IF / ELSE IF / ELSE Chain</h1>
+  <p class="lead">Your lecture used digoxin and vancomycin. Now apply the same framework to <strong>phenytoin</strong>.</p>
+  <div class="scenario"><p><strong>Drug:</strong> Phenytoin (narrow therapeutic index). <strong>Range:</strong> 10–20 mg/L. <strong>Patient:</strong> Ahmed, 45M, epilepsy. Today's level: <strong>24 mg/L</strong>. Signs: nystagmus, ataxia.</p></div>
+  <div class="card">
+    <h3>Arrange the Logic Chain</h3>
+    <p>Click a condition, then click the slot where it belongs. <strong>Highest risk goes in IF.</strong></p>
+    <div class="match-bank" id="ex3bank"></div>
+    <div id="ex3slots"></div>
+    <button class="pbtn pbtn-copper" onclick="checkEx3()" id="ex3check" style="margin-top:14px;display:none">Check My Answer</button>
+    <div class="fb" id="fb3"></div>
+  </div>
+  <div class="card"><h3>Match Clinical Actions to Each Block</h3><div id="ex3actions"></div></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(2)">← Back</button><button class="pbtn pbtn-next" onclick="go(4)">Exercise 4 →</button></div>
+</div>
+
+<!-- P4: DECISION TREE -->
+<div class="phase" data-ph="4">
+  <p class="phase-label label-slate">Exercise 4 · Decision Trees</p>
+  <h1>Navigate the Decision Tree</h1>
+  <p class="lead">Your lecture used K⁺/ACE-inhibitor. Here: <strong>methotrexate in renal impairment</strong>.</p>
+  <div class="scenario"><p><strong>Drug:</strong> Methotrexate 15mg weekly (RA). <strong>Patient:</strong> Layla, 58F. eGFR = 28 mL/min, WBC = 2.8 × 10⁹/L, ALT = 55 U/L.</p></div>
+  <div class="card" id="treeCard"><h3>Step Through the Tree</h3><p>Answer each decision node. Your path determines the outcome.</p><div id="treeContainer"></div></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(3)">← Back</button><button class="pbtn pbtn-next" onclick="go(5)">Exercise 5 →</button></div>
+</div>
+
+<!-- P5: ALERT TIERS -->
+<div class="phase" data-ph="5">
+  <p class="phase-label label-ruby">Exercise 5 · Alert Hierarchy</p>
+  <h1>Classify the Alert Tier</h1>
+  <p class="lead">Four tiers from your lecture: Hard Stop → Interruptive → Advisory → Passive. Classify new alerts.</p>
+  <div id="ex5Container"></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(4)">← Back</button><button class="pbtn pbtn-next" onclick="go(6)">Exercise 6 →</button></div>
+</div>
+
+<!-- P6: ALERT DESIGN -->
+<div class="phase" data-ph="6">
+  <p class="phase-label label-copper">Exercise 6 · Alert Design</p>
+  <h1>Critique the Alert</h1>
+  <p class="lead">Five qualities from your lecture: Specific, Tiered, Actionable, Evidence-linked, Patient-specific.</p>
+  <div class="card"><h3>Alert A</h3>
+    <div style="background:#1E1E2E;color:#CDD6F4;padding:16px 20px;border-radius:var(--r-sm);margin:10px 0;font-family:'Fira Code',monospace;font-size:.82rem;line-height:1.8"><span style="color:#F38BA8">⚠ WARNING:</span> Potential medication issue. Review medications. Contact pharmacy if needed.</div>
+    <p>How many of the 5 design qualities does this meet?</p><div class="opt-grid" id="ex6q1"></div><div class="fb" id="fb6q1"></div>
+  </div>
+  <div class="card"><h3>Alert B</h3>
+    <div style="background:#1E1E2E;color:#CDD6F4;padding:16px 20px;border-radius:var(--r-sm);margin:10px 0;font-family:'Fira Code',monospace;font-size:.82rem;line-height:1.8"><span style="color:#F9E2AF">TIER 2 — HIGH ALERT:</span> Carbamazepine 400mg ordered.<br>Patient on OCP (levonorgestrel/ethinylestradiol).<br><span style="color:#A6E3A1">Mechanism:</span> Carbamazepine induces CYP3A4 → accelerates OCP metabolism → contraceptive failure risk.<br><span style="color:#89B4FA">Action:</span> Counsel on barrier contraception OR switch to levetiracetam. Document.</div>
+    <p>How many of the 5 design qualities does this meet?</p><div class="opt-grid" id="ex6q2"></div><div class="fb" id="fb6q2"></div>
+  </div>
+  <div class="card"><h3>Redesign Alert A</h3><p>Which redesign best meets all 5 qualities?</p><div class="opt-grid" id="ex6q3"></div><div class="fb" id="fb6q3"></div></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(5)">← Back</button><button class="pbtn pbtn-next" onclick="go(7)">Exercise 7 →</button></div>
+</div>
+
+<!-- P7: ALERT FATIGUE -->
+<div class="phase" data-ph="7">
+  <p class="phase-label label-ruby">Exercise 7 · Alert Fatigue</p>
+  <h1>Match Problem to Solution</h1>
+  <p class="lead">Six evidence-based interventions from your lecture (Slide 19). Match each problem.</p>
+  <div id="ex7Container"></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(6)">← Back</button><button class="pbtn pbtn-next" onclick="go(8)">Exercise 8 →</button></div>
+</div>
+
+<!-- P8: EVALUATION -->
+<div class="phase" data-ph="8">
+  <p class="phase-label label-slate">Exercise 8 · CDSS Evaluation</p>
+  <h1>Evaluate the Numbers</h1>
+  <p class="lead">Apply sensitivity, specificity, PPV, and override rate to real data.</p>
+  <div class="scenario"><p><strong>Data:</strong> 1,200 DDI alerts last month. 180 true positives. 1,020 false positives. 30 false negatives. Override rate: 88%.</p></div>
+  <div class="card"><h3>Q1: Calculate PPV</h3><p>PPV = TP / (TP + FP)</p><div class="opt-grid" id="ex8q1"></div><div class="fb" id="fb8q1"></div></div>
+  <div class="card"><h3>Q2: Calculate Sensitivity</h3><p>Sensitivity = TP / (TP + FN)</p><div class="opt-grid" id="ex8q2"></div><div class="fb" id="fb8q2"></div></div>
+  <div class="card"><h3>Q3: Interpretation</h3><p>PPV 15%, override rate 88% — what does this mean?</p><div class="opt-grid" id="ex8q3"></div><div class="fb" id="fb8q3"></div></div>
+  <div class="card"><h3>Q4: Priority Action</h3><p>As the pharmacist on the P&amp;T Committee:</p><div class="opt-grid" id="ex8q4"></div><div class="fb" id="fb8q4"></div></div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(7)">← Back</button><button class="pbtn pbtn-next" onclick="go(9)">Final Challenge →</button></div>
+</div>
+
+<!-- P9: FINAL -->
+<div class="phase" data-ph="9">
+  <p class="phase-label label-ruby">Final Challenge · Integrated Scenario</p>
+  <h1>Comprehensive CDSS Case</h1>
+  <p class="lead">This tests all concepts. Take your time.</p>
+  <div class="scenario"><p><strong>Patient:</strong> Omar, 72M, community-acquired pneumonia. PMH: DM2, CKD 3b (eGFR 35), AF on apixaban 5mg BID, metformin 1000mg BID.<br><br><strong>New CPOE orders:</strong><br>1. Levofloxacin 750mg IV daily<br>2. Insulin glargine 20 units bedtime<br>3. Tramadol 50mg PRN</p></div>
+  <div class="card"><h3>Q1: Levofloxacin — what tier?</h3><p>eGFR 35 requires dose reduction to 500mg. Full dose risks accumulation, seizures, tendon rupture.</p><div class="opt-grid" id="ex9q1"></div><div class="fb" id="fb9q1"></div></div>
+  <div class="card"><h3>Q2: Tramadol override without documentation — your response?</h3><div class="opt-grid" id="ex9q2"></div><div class="fb" id="fb9q2"></div></div>
+  <div class="card"><h3>Q3: Metformin was NOT flagged at eGFR 35. This is a:</h3><div class="opt-grid" id="ex9q3"></div><div class="fb" id="fb9q3"></div></div>
+  <div class="card"><h3>Q4: Build the levofloxacin renal dose IF/ELSE chain</h3><div class="opt-grid" id="ex9q4"></div><div class="fb" id="fb9q4"></div></div>
+  <div class="card"><h3>Q5: Which CDSS component failed if metformin was not flagged?</h3><div class="opt-grid" id="ex9q5"></div><div class="fb" id="fb9q5"></div></div>
+
+  <div id="finalScore" class="score-display" style="display:none">
+    <div class="big" id="finalNum"></div>
+    <div class="pct" id="finalTxt"></div>
+  </div>
+  <div class="callout callout-green" id="finalMsg" style="display:none"><strong>Module Complete.</strong> You have worked through 9 exercises using clinical examples different from your lecture. Review any exercises with errors. This module + your lecture = full CDSS Foundations exam preparation.</div>
+  <div class="phase-nav"><button class="pbtn pbtn-back" onclick="go(8)">← Back</button><button class="pbtn pbtn-copper" onclick="showFinal()" id="finalBtn">Show My Results</button></div>
+</div>
+
+</div></div>
+
+<script>
+const PH=["Orientation","Ex 1: Architecture","Ex 2: Active vs Passive","Ex 3: IF/ELSE Logic","Ex 4: Decision Tree","Ex 5: Alert Tiers","Ex 6: Alert Design","Ex 7: Alert Fatigue","Ex 8: Evaluation","Final Challenge"];
+let cur=0;const done=new Set();let sc=0,tq=0;
+
+function launch(){document.getElementById('splash').classList.add('out');document.getElementById('app').classList.add('on');document.getElementById('topbar').style.display='flex';go(0);initAll()}
+function go(n){if(cur!==n)done.add(cur);cur=n;document.querySelectorAll('.phase').forEach(p=>p.classList.remove('on'));document.querySelector(`.phase[data-ph="${n}"]`).classList.add('on');document.getElementById('topPhase').textContent=PH[n];document.getElementById('topBar').style.width=Math.round(done.size/PH.length*100)+'%';buildDrawer();closeDrawer();window.scrollTo({top:0,behavior:'smooth'})}
+function buildDrawer(){document.getElementById('drawerNav').innerHTML=PH.map((p,i)=>`<div class="phase-link${i===cur?' active':''}${done.has(i)?' done':''}" onclick="go(${i})"><span class="num">${i+1}</span>${p}</div>`).join('')}
+function toggleDrawer(){document.getElementById('drawer').classList.toggle('open')}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open')}
+
+function mkO(id,opts,ans,fbOk,fbNo){
+  const c=document.getElementById(id);if(!c)return;
+  c.innerHTML=opts.map((o,i)=>`<div class="opt" data-i="${i}">${o}</div>`).join('');
+  c.querySelectorAll('.opt').forEach(o=>{o.onclick=()=>{if(c.dataset.d)return;c.dataset.d='1';const i=+o.dataset.i;
+    c.querySelectorAll('.opt').forEach(x=>{x.classList.add('dim');if(+x.dataset.i===ans)x.classList.add('right')});
+    o.classList.remove('dim');if(i===ans){o.classList.add('right');sc++}else o.classList.add('wrong');tq++;
+    const fb=c.nextElementSibling;if(fb&&fb.classList.contains('fb')){fb.textContent=i===ans?fbOk:fbNo;fb.className='fb show '+(i===ans?'ok':'no')}}})
+}
+function mkM(id,opts,corr,fbOk,fbNo){
+  const c=document.getElementById(id);if(!c)return;
+  c.innerHTML=opts.map((o,i)=>`<div class="opt" data-i="${i}">${o}</div>`).join('')+`<button class="pbtn pbtn-copper" style="margin-top:10px" id="${id}b">Submit</button>`;
+  const sel=new Set();
+  c.querySelectorAll('.opt').forEach(o=>{o.onclick=()=>{if(c.dataset.d)return;const i=+o.dataset.i;if(sel.has(i)){sel.delete(i);o.classList.remove('picked')}else{sel.add(i);o.classList.add('picked')}}});
+  document.getElementById(id+'b').onclick=()=>{if(c.dataset.d)return;c.dataset.d='1';
+    const ok=[...corr].every(x=>sel.has(x))&&sel.size===corr.size;
+    c.querySelectorAll('.opt').forEach(x=>{x.classList.add('dim');if(corr.has(+x.dataset.i))x.classList.add('right');if(sel.has(+x.dataset.i)&&!corr.has(+x.dataset.i))x.classList.add('wrong')});
+    if(ok)sc++;tq++;
+    const fb=c.nextElementSibling;if(fb&&fb.classList.contains('fb')){fb.textContent=ok?fbOk:fbNo;fb.className='fb show '+(ok?'ok':'no')}}
+}
+
+function initAll(){initEx1();initEx2();initEx3();initEx4();initEx5();initEx6();initEx7();initEx8();initEx9()}
+
+function initEx1(){
+  mkM('ex1q1',["Current medications (warfarin)","New fluconazole order","Documented sulfonamide allergy","INR = 2.8","Insurance coverage","Age 68, sex F"],new Set([0,1,2,3,5]),
+    "Correct! All patient data except insurance feeds into the clinical input. Insurance is billing, not safety.",
+    "The CDSS input includes: current meds, new order, allergies, lab values (INR), demographics. Insurance is not a clinical input.");
+  mkO('ex1q2',["Formulary compliance","Drug–drug interaction (CYP2C9 inhibition)","Therapeutic duplication","Allergy cross-reactivity"],1,
+    "Correct! Fluconazole inhibits CYP2C9, warfarin's metabolic pathway — a pharmacokinetic DDI.",
+    "The primary check is DDI: fluconazole inhibits CYP2C9 (warfarin metabolism), causing warfarin accumulation and bleeding risk.");
+  mkO('ex1q3',["Tier 4 — passive info","Tier 2 — interruptive: reduce warfarin dose, monitor INR in 48h","Tier 3 — advisory: check INR sometime","Tier 1 — hard stop: block fluconazole"],1,
+    "Correct! Tier 2 — significant interaction requiring action, but fluconazole may still be clinically needed.",
+    "This is Tier 2 (interruptive). The interaction is significant but manageable. Hard stop is excessive; advisory understates the risk.");
+  mkO('ex1q4',["Auto-cancel fluconazole without consulting prescriber","Accept alert, reduce warfarin to 2.5mg, schedule INR in 48h, document","Override because cardiologists know best","Ignore — probably a false positive"],1,
+    "Correct! The pharmacist uses judgment to act on the CDSS recommendation — adjusting dose, scheduling monitoring, documenting.",
+    "Correct approach: accept alert, reduce warfarin, schedule INR in 48h, document. CDSS informs; pharmacist decides.");
+}
+
+function initEx2(){
+  const items=[
+    {t:"Pop-up fires when a nurse scans the wrong barcode at bedside",a:"Active",e:"Proactive interruption without clinician request."},
+    {t:"Pharmacist opens a renal dosing calculator to check gentamicin dosing",a:"Passive",e:"Clinician initiated the lookup."},
+    {t:"CDSS auto-flags lithium patient with new K⁺ below 3.0",a:"Active",e:"Threshold-based monitoring triggered automatically."},
+    {t:"Clinical guideline database searched by a prescriber for pneumonia treatment",a:"Passive",e:"Clinician actively sought the information."},
+    {t:"Alert fires automatically when pharmacist tries to dispense a drug the patient is allergic to",a:"Active",e:"Triggered at point of dispensing without clinician request."},
+    {t:"TDM dashboard showing vancomycin trough trends over 7 days",a:"Passive",e:"Available on demand — clinician navigates to it."}
+  ];
+  const c=document.getElementById('ex2Container');let n=0;
+  c.innerHTML=items.map((it,i)=>`<div class="card" id="e2c${i}"><p style="font-size:.92rem;margin-bottom:12px">${it.t}</p>
+    <div style="display:flex;gap:8px"><div class="opt" style="flex:1;text-align:center" onclick="e2p(${i},'Active')">Active</div><div class="opt" style="flex:1;text-align:center" onclick="e2p(${i},'Passive')">Passive</div></div>
+    <div class="fb" id="fbe2${i}"></div></div>`).join('');
+  window.e2p=function(i,ch){const cd=document.getElementById('e2c'+i);if(cd.dataset.d)return;cd.dataset.d='1';n++;
+    const ok=items[i].a===ch;const opts=cd.querySelectorAll('.opt');
+    if(items[i].a==='Active')opts[0].classList.add('right');else opts[1].classList.add('right');
+    if(!ok){if(ch==='Active')opts[0].classList.add('wrong');else opts[1].classList.add('wrong')}
+    if(ok)sc++;tq++;const fb=document.getElementById('fbe2'+i);fb.textContent=(ok?'Correct! ':'Incorrect. ')+items[i].e;fb.className='fb show '+(ok?'ok':'no');
+    if(n===items.length)document.getElementById('ex2sum').style.display='block'}
+}
+
+function initEx3(){
+  const conds=[{id:'c1',t:'Level > 25 mg/L WITH toxicity signs (nystagmus, ataxia, seizures)'},{id:'c2',t:'Level 20–25 mg/L WITHOUT toxicity signs'},{id:'c3',t:'Level 10–20 mg/L (therapeutic, no symptoms)'}];
+  const slots=[{pos:'IF (Highest Risk)',cor:'c1'},{pos:'ELSE IF (Intermediate)',cor:'c2'},{pos:'ELSE (Default)',cor:'c3'}];
+  const bank=document.getElementById('ex3bank'),sd=document.getElementById('ex3slots');
+  let sel=null;const placed={};const shuf=[...conds].sort(()=>Math.random()-.5);
+  bank.innerHTML=shuf.map(c=>`<div class="match-chip" id="ch_${c.id}" onclick="e3s('${c.id}')">${c.t}</div>`).join('');
+  sd.innerHTML=slots.map((s,i)=>`<div class="match-slot" id="sl${i}" onclick="e3p(${i})"><span class="slot-label">${s.pos}:</span><span class="slot-text">— click a condition —</span></div>`).join('');
+  window.e3s=function(id){if(bank.dataset.d)return;sel=id;bank.querySelectorAll('.match-chip').forEach(c=>c.classList.toggle('sel',c.id==='ch_'+id))};
+  window.e3p=function(i){if(!sel||bank.dataset.d)return;Object.keys(placed).forEach(k=>{if(placed[k]===sel)delete placed[k]});placed[i]=sel;
+    document.querySelectorAll('.match-slot').forEach((s,si)=>{if(placed[si]){s.querySelector('.slot-text').textContent=conds.find(c=>c.id===placed[si]).t;s.classList.add('filled')}else{s.querySelector('.slot-text').textContent='— click a condition —';s.classList.remove('filled')}});
+    bank.querySelectorAll('.match-chip').forEach(c=>{c.classList.toggle('used',Object.values(placed).includes(c.id.replace('ch_','')));c.classList.remove('sel')});
+    sel=null;if(Object.keys(placed).length===3)document.getElementById('ex3check').style.display='inline-flex'};
+  window.checkEx3=function(){bank.dataset.d='1';const ok=slots.every((s,i)=>placed[i]===s.cor);
+    const fb=document.getElementById('fb3');if(ok){sc++;fb.textContent="Correct! Highest risk (toxicity with symptoms) in IF. Elevated without symptoms in ELSE IF. Therapeutic in ELSE.";fb.className='fb show ok'}
+    else{fb.textContent="Remember: IF = highest risk first (level > 25 WITH toxicity). ELSE IF = intermediate. ELSE = routine. Always start with the most dangerous.";fb.className='fb show no'}tq++};
+
+  const ad=document.getElementById('ex3actions');
+  const aq=[{l:'IF block (level > 25 + toxicity):',o:['Continue current dose','HARD STOP: Withhold immediately. Urgent neurology. Check free phenytoin and albumin.','Reduce by 10%, recheck in 1 week'],a:1,f:'Level > 25 with toxicity = immediate withhold and urgent review.'},
+    {l:'ELSE IF block (level 20–25, no symptoms):',o:['HARD STOP — block all orders','HIGH ALERT: Hold next dose. Reduce 25–33%. Repeat level in 48–72h.','No action needed'],a:1,f:'Elevated but stable = dose reduction and close monitoring, not hard stop.'},
+    {l:'ELSE block (level 10–20, therapeutic):',o:['Urgent review','Routine: Continue dose. Standard TDM per protocol.','Discontinue and switch'],a:1,f:'Therapeutic range = routine continuation and standard monitoring.'}];
+  ad.innerHTML=aq.map((q,i)=>`<div style="margin-bottom:14px"><p style="font-weight:700;font-size:.88rem;margin-bottom:6px">${q.l}</p><div class="opt-grid" id="e3a${i}"></div><div class="fb" id="fbe3a${i}"></div></div>`).join('');
+  aq.forEach((q,i)=>mkO('e3a'+i,q.o,q.a,q.f,q.f));
+}
+
+function initEx4(){
+  const tree=[{q:"Decision Node 1: Is eGFR < 30?",o:["Yes (eGFR = 28)","No"],p:[{leaf:"HARD STOP (Tier 1): Methotrexate contraindicated with eGFR < 30. Order blocked. Recommend alternative DMARD (e.g. hydroxychloroquine). Contact rheumatologist."},
+    {next:1}]},{q:"Decision Node 2: Is WBC < 3.0 × 10⁹/L?",o:["Yes (WBC = 2.8)","No"],p:[{leaf:"HARD STOP (Tier 1): Severe leucopenia — methotrexate will further suppress bone marrow. Withhold. Urgent haematology review."},
+    {next:2}]},{q:"Decision Node 3: Is ALT > 3× upper limit (> 120 U/L)?",o:["Yes","No (ALT = 55, mild elevation)"],p:[{leaf:"HIGH ALERT (Tier 2): Hepatotoxicity risk. Withhold until ALT normalises."},
+    {leaf:"ADVISORY (Tier 3): ALT mildly elevated. Proceed with caution. Repeat LFTs in 2 weeks."}]}];
+  let step=0;const c=document.getElementById('treeContainer');
+  function render(){const n=tree[step];c.innerHTML=`<div class="callout callout-slate"><strong>${n.q}</strong></div>
+    <div class="opt-grid">${n.o.map((o,i)=>`<div class="opt" onclick="tp(${i})">${o}</div>`).join('')}</div><div class="fb" id="treefb"></div>`}
+  render();
+  window.tp=function(i){const n=tree[step],p=n.p[i];c.querySelectorAll('.opt').forEach((o,j)=>{o.classList.add('dim');if(j===i)o.classList.remove('dim')});
+    if(p.leaf){const fb=document.getElementById('treefb');
+      fb.innerHTML=`<strong>Leaf Node:</strong> ${p.leaf}<br><br>For Layla (eGFR=28, WBC=2.8, ALT=55): the tree reaches the FIRST node and fires a Hard Stop because eGFR < 30. The most dangerous condition is checked first — WBC and ALT are never evaluated.`;
+      fb.className='fb show ok';sc++;tq++}else{step=p.next;setTimeout(render,500)}}
+}
+
+function initEx5(){
+  const als=[{t:"<strong>Doxycycline 100mg</strong> for patient 14 weeks pregnant. Category D — tooth discolouration, inhibits foetal bone growth.",o:["Tier 1 — Hard Stop","Tier 2 — Interruptive","Tier 3 — Advisory","Tier 4 — Passive"],a:0,f:"Category D in pregnancy = absolute contraindication = Tier 1 Hard Stop."},
+    {t:"<strong>Ramipril 10mg</strong> for patient on sacubitril/valsartan (Entresto). ACE inhibitor + sacubitril = life-threatening angioedema risk.",o:["Tier 1","Tier 2","Tier 3","Tier 4"],a:0,f:"Contraindicated combination with life-threatening angioedema = Tier 1 Hard Stop."},
+    {t:"<strong>Metoclopramide 10mg TID</strong> for 78-year-old. Beers Criteria: extrapyramidal effects, tardive dyskinesia risk in elderly.",o:["Tier 1","Tier 2","Tier 3","Tier 4"],a:1,f:"Beers Criteria flag = Tier 2. Requires acknowledgment but can be clinically justified short-term."},
+    {t:"<strong>Atorvastatin 40mg</strong> — LFTs not checked in 12 months. Routine monitoring due.",o:["Tier 1","Tier 2","Tier 3","Tier 4"],a:2,f:"Overdue routine monitoring = Tier 3 Advisory. No immediate danger."},
+    {t:"<strong>Omeprazole 20mg</strong> — formulary alternative: pantoprazole 40mg (cost saving, equivalent efficacy).",o:["Tier 1","Tier 2","Tier 3","Tier 4"],a:3,f:"Formulary substitution = Tier 4 Passive. No safety concern."}];
+  const c=document.getElementById('ex5Container');
+  c.innerHTML=als.map((a,i)=>`<div class="card"><p style="font-size:.9rem;line-height:1.8;margin-bottom:12px">${a.t}</p><div class="opt-grid" id="e5q${i}"></div><div class="fb" id="fbe5q${i}"></div></div>`).join('');
+  als.forEach((a,i)=>mkO('e5q'+i,a.o,a.a,a.f,a.f));
+}
+
+function initEx6(){
+  mkO('ex6q1',["0 out of 5","1 out of 5","3 out of 5","5 out of 5"],0,
+    "Correct! Alert A meets ZERO qualities: no drug names (not specific), no tier (not tiered), no action (not actionable), no mechanism (not evidence-linked), not patient-specific.",
+    "Alert A meets 0 of 5: no drug names, no tier label, no actionable instruction, no mechanism, not patient-specific.");
+  mkO('ex6q2',["1 out of 5","3 out of 5","4 out of 5","All 5 out of 5"],3,
+    "Correct! All 5: Specific (names both drugs), Tiered (Tier 2), Actionable (switch or add barrier), Evidence-linked (CYP3A4), Patient-specific (triggered by THIS patient's OCP).",
+    "Alert B meets all 5: specific (names drugs), tiered (Tier 2), actionable (two alternatives), evidence-linked (CYP3A4), patient-specific (this patient's OCP).");
+  mkO('ex6q3',["WARNING: Drug interaction. Be careful.",
+    "TIER 2: Clopidogrel 75mg ordered. Patient on omeprazole 20mg. CYP2C19 inhibition → reduced clopidogrel activation → increased thrombotic risk. Action: Switch to pantoprazole or discontinue PPI.",
+    "ALERT: Clopidogrel and omeprazole may interact. Consider alternatives.",
+    "NOTE: Check drug interactions for clopidogrel."],1,
+    "Correct! Names both drugs, labels tier, cites CYP2C19 mechanism, gives specific alternative (pantoprazole). All 5 qualities met.",
+    "Best redesign: names both drugs (specific), labels Tier 2 (tiered), cites CYP2C19 (evidence-linked), gives pantoprazole as alternative (actionable), triggered by this patient's omeprazole (patient-specific).");
+}
+
+function initEx7(){
+  const probs=[{p:"80+ alerts/shift — most overridden unread",s:"Stratify by 4-tier severity hierarchy. Reserve Tier 1 for genuine emergencies only."},
+    {p:"DDI alert for atorvastatin + amlodipine fires for ALL patients regardless of dose",s:"Patient-specific triggers — suppress alerts irrelevant to THIS patient's context."},
+    {p:"Alert says 'Drug interaction detected — review medications' with no detail",s:"Actionable text — every alert must state the risk AND specific action."},
+    {p:"Same alert fires 6 times in one shift for the same patient",s:"Time-limited suppression — suppress for 24h after documented acknowledgment."},
+    {p:"Nursing staff receive prescribing-level DDI alerts they cannot act on",s:"Role-based customisation — each role sees only relevant alerts."}];
+  const c=document.getElementById('ex7Container');const shufS=[...probs].sort(()=>Math.random()-.5);
+  let selS=null;const matches={};
+  c.innerHTML=`<div class="callout callout-slate"><strong>Instructions:</strong> Click a solution chip, then click the problem it solves.</div>
+    <div class="match-bank" id="e7b">${shufS.map((s,i)=>`<div class="match-chip" id="e7s${i}" onclick="e7ss(${i})">${s.s}</div>`).join('')}</div>
+    <div style="margin-top:16px" id="e7p">${probs.map((p,i)=>`<div class="match-slot" id="e7sl${i}" onclick="e7pl(${i})"><span class="slot-label" style="min-width:auto;font-size:.85rem">Problem:</span><span style="font-size:.85rem">${p.p}</span></div>
+      <div style="margin:-2px 0 10px 0;padding:4px 16px;font-size:.82rem;color:var(--ink-faint)" id="e7a${i}">Solution: <em>— select above —</em></div>`).join('')}</div>
+    <button class="pbtn pbtn-copper" id="e7cb" style="margin-top:12px;display:none" onclick="e7ch()">Check Answers</button><div class="fb" id="fb7"></div>`;
+  window.e7ss=function(i){if(document.getElementById('e7b').dataset.d)return;selS=i;document.querySelectorAll('#e7b .match-chip').forEach((c,j)=>c.classList.toggle('sel',j===i))};
+  window.e7pl=function(i){if(selS===null||document.getElementById('e7b').dataset.d)return;
+    Object.keys(matches).forEach(k=>{if(matches[k]===selS)delete matches[k]});matches[i]=selS;
+    document.querySelectorAll('#e7b .match-chip').forEach((c,j)=>{c.classList.toggle('used',Object.values(matches).includes(j));c.classList.remove('sel')});
+    Object.keys(matches).forEach(k=>{document.getElementById('e7a'+k).innerHTML='Solution: <strong>'+shufS[matches[k]].s+'</strong>'});
+    probs.forEach((p,pi)=>{if(!(pi in matches))document.getElementById('e7a'+pi).innerHTML='Solution: <em>— select above —</em>'});
+    selS=null;if(Object.keys(matches).length===probs.length)document.getElementById('e7cb').style.display='inline-flex'};
+  window.e7ch=function(){document.getElementById('e7b').dataset.d='1';let n=0;
+    probs.forEach((p,i)=>{const ok=shufS[matches[i]].p===p.p;if(ok)n++;document.getElementById('e7a'+i).style.color=ok?'var(--forest)':'var(--ruby)'});
+    const fb=document.getElementById('fb7');fb.textContent=n===probs.length?`All ${probs.length} matched correctly!`:`${n} of ${probs.length} correct. Review Lecture Slide 19 for the 6 interventions.`;
+    fb.className='fb show '+(n===probs.length?'ok':'no');if(n===probs.length)sc++;tq++}
+}
+
+function initEx8(){
+  mkO('ex8q1',["85%","15%","30%","50%"],1,"Correct! PPV = 180/(180+1020) = 15%. Only 15% of alerts were clinically relevant.","PPV = 180/(180+1020) = 15%. 85% of alerts were false alarms.");
+  mkO('ex8q2',["15%","86%","88%","95%"],1,"Correct! Sensitivity = 180/(180+30) = 86%. Catches most interactions but misses 30.","Sensitivity = 180/(180+30) ≈ 86%.");
+  mkO('ex8q3',["System is performing well","High sensitivity but terrible PPV — catches most real interactions but cries wolf 85% of the time, driving the 88% override rate",
+    "System should be shut down","88% override = irresponsible clinicians"],1,
+    "Correct! High sensitivity (86%) but PPV of 15% means 85% false alarms — the classic driver of alert fatigue.",
+    "High sensitivity but terrible PPV = classic alert fatigue driver. The 88% override rate is a system design failure, not clinician irresponsibility.");
+  mkO('ex8q4',["Disable all DDI alerts","Increase alert volume to catch missed interactions",
+    "Redesign triggers to be patient-specific, reducing false positives — present data to P&T Committee for governance review","Email clinicians to read alerts carefully"],2,
+    "Correct! Priority: improve specificity/PPV through patient-specific triggers and P&T governance. Smarter alerts, not fewer (Lecture PEARL).",
+    "Priority: redesign for patient-specific triggers and bring data to P&T Committee. Smarter alerts, not fewer.");
+}
+
+function initEx9(){
+  mkO('ex9q1',["Tier 1 — Hard Stop","Tier 2 — Interruptive: reduce to 500mg, document","Tier 3 — Advisory","Tier 4 — Passive"],1,
+    "Correct! Tier 2 — levofloxacin needs dose reduction at eGFR 35 but is not absolutely contraindicated.",
+    "Tier 2 — full dose is dangerous at eGFR 35 but levofloxacin is still indicated. Requires dose reduction and documentation.");
+  mkO('ex9q2',["Accept and dispense — resident is the prescriber",
+    "Contact resident, explain tramadol/apixaban interaction, request documented justification, record your clinical assessment",
+    "File a complaint","Ignore — tramadol interactions are low-risk"],1,
+    "Correct! Professional governance: contact prescriber, explain, request documentation, record everything.",
+    "Correct response: contact resident, explain interaction, request documentation, document your assessment.");
+  mkO('ex9q3',["True positive","False negative — the system missed a real clinical concern","True negative","False positive"],1,
+    "Correct! False negative — the most dangerous CDSS error type. The system failed to flag metformin at eGFR 35.",
+    "False negative (FN) — a real problem exists but the alert was not fired. Your lecture identified FN as the most dangerous scenario.");
+  mkO('ex9q4',["IF eGFR < 20: Hard Stop → ELSE IF eGFR 20–49: Tier 2, reduce to 500mg → ELSE: routine dose",
+    "IF patient is elderly: reduce → ELSE: standard","ELSE: reduce → IF normal: standard",
+    "IF eGFR 20–49: Advisory → ELSE IF eGFR < 20: Hard Stop → ELSE: routine"],0,
+    "Correct! Highest risk (eGFR < 20) in IF. Intermediate (20–49) in ELSE IF. Default in ELSE. Golden rule: highest risk first.",
+    "Correct order: IF eGFR < 20 (most dangerous) → ELSE IF 20–49 (reduce dose) → ELSE (normal). Highest risk first.");
+  mkO('ex9q5',["INPUT — patient data was missing or incorrect",
+    "PROCESSING ENGINE — the knowledge base lacked a metformin/eGFR rule or the threshold was set too low",
+    "OUTPUT — the alert was generated but not displayed","CLINICAL DECISION — the pharmacist ignored it"],1,
+    "Correct! The Processing Engine's knowledge base either lacked a rule for metformin at eGFR 30–45 or the threshold was incorrectly configured. This is a knowledge base maintenance failure.",
+    "The failure is in the Processing Engine / Knowledge Base — either no rule exists for metformin in the eGFR 30–45 range, or the threshold was set too low. Knowledge base maintenance is a pharmacist responsibility.");
+}
+
+function showFinal(){done.add(9);document.getElementById('topBar').style.width='100%';
+  const p=tq>0?Math.round(sc/tq*100):0;
+  document.getElementById('finalNum').textContent=sc+' / '+tq;
+  document.getElementById('finalTxt').textContent=p+'% — '+(p>=75?'Strong performance! Solid applied understanding of CDSS concepts.':'Review exercises with errors. Focus on feedback and revisit relevant lecture slides.');
+  document.getElementById('finalScore').style.display='block';document.getElementById('finalMsg').style.display='block';document.getElementById('finalBtn').style.display='none'}
+
+function downloadDocx(){
+  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]-->
+<style>@page{size:A4;margin:2cm}body{font-family:Calibri,sans-serif;font-size:11pt;color:#2C2C3A;line-height:1.6}
+h1{font-family:Cambria,serif;font-size:20pt;color:#2D6A4F;border-bottom:2pt solid #2D6A4F;padding-bottom:6pt;margin-top:24pt}
+h2{font-family:Cambria,serif;font-size:14pt;color:#B87333;margin-top:18pt}
+h3{font-size:12pt;color:#2C2C3A;margin-top:14pt}
+table{border-collapse:collapse;width:100%;margin:8pt 0}th{background:#2C2C3A;color:white;padding:6pt 10pt;text-align:left;font-size:10pt}
+td{padding:6pt 10pt;border:1pt solid #ddd;font-size:10pt}tr:nth-child(even) td{background:#f8f7f4}
+.hdr{text-align:center;padding:20pt 0;border-bottom:2pt solid #2D6A4F;margin-bottom:24pt}.hdr h1{border:none;font-size:22pt;margin:0}.hdr p{color:#5C5C6E;font-size:10pt}
+.sc{background:#F0EDE6;padding:10pt 14pt;border-left:3pt solid #B87333;margin:10pt 0}
+.n{background:#D8F3DC;padding:8pt 14pt;border-left:3pt solid #2D6A4F;margin:10pt 0}
+.q{font-weight:bold;color:#2D6A4F;margin-top:10pt}.a{color:#2D6A4F;font-weight:bold}
+ul{margin:4pt 0 4pt 20pt}li{margin:3pt 0}
+.ft{margin-top:30pt;padding-top:10pt;border-top:1pt solid #ddd;font-size:8pt;color:#8E8E9E;text-align:center}</style></head><body>
+<div class="hdr"><h1>CDSS Applied Practice Module</h1><p>Informatics in Pharmacy Practice<br>Dr. Samar J. Melhem &middot; School of Pharmacy &middot; University of Jordan</p></div>
+
+<h1>Exercise 1: CDSS Architecture — Trace the Data Flow</h1>
+<div class="sc"><b>Scenario:</b> Nadia, 68F, on warfarin 5mg. New order: fluconazole 200mg. INR=2.8. Allergy: sulfonamides.</div>
+<p class="q">Q1: INPUT data?</p><p><span class="a">&check; Current meds, new order, allergies, INR, age/sex</span> (not insurance)</p>
+<p class="q">Q2: Processing Engine?</p><p><span class="a">&check; Drug-drug interaction (CYP2C9 inhibition)</span></p>
+<p class="q">Q3: OUTPUT?</p><p><span class="a">&check; Tier 2 interruptive alert: reduce warfarin, monitor INR 48h</span></p>
+<p class="q">Q4: Clinical Decision?</p><p><span class="a">&check; Accept alert, reduce warfarin to 2.5mg, schedule INR, document</span></p>
+
+<h1>Exercise 2: Active or Passive CDSS?</h1>
+<table><tr><th>System</th><th>Classification</th></tr>
+<tr><td>Pop-up on wrong barcode scan</td><td class="a">Active</td></tr>
+<tr><td>Pharmacist opens renal dosing calculator</td><td class="a">Passive</td></tr>
+<tr><td>Auto-flag: lithium patient K+ &lt; 3.0</td><td class="a">Active</td></tr>
+<tr><td>Guideline database searched by prescriber</td><td class="a">Passive</td></tr>
+<tr><td>Auto-alert: allergy at dispensing</td><td class="a">Active</td></tr>
+<tr><td>TDM dashboard showing vancomycin trends</td><td class="a">Passive</td></tr></table>
+
+<h1>Exercise 3: IF/ELSE Logic — Phenytoin TDM</h1>
+<div class="sc"><b>Scenario:</b> Ahmed, 45M, epilepsy. Phenytoin=24mg/L. Range: 10-20. Signs: nystagmus, ataxia.</div>
+<table><tr><th>Block</th><th>Condition</th><th>Action</th></tr>
+<tr><td><b>IF</b></td><td>Level &gt;25 WITH toxicity</td><td>HARD STOP: Withhold. Urgent neurology. Check free phenytoin.</td></tr>
+<tr><td><b>ELSE IF</b></td><td>Level 20-25 WITHOUT toxicity</td><td>HIGH ALERT: Hold dose. Reduce 25-33%. Repeat 48-72h.</td></tr>
+<tr><td><b>ELSE</b></td><td>Level 10-20 (therapeutic)</td><td>Routine: Continue. Standard TDM.</td></tr></table>
+
+<h1>Exercise 4: Decision Tree — Methotrexate</h1>
+<div class="sc"><b>Scenario:</b> Layla, 58F. MTX 15mg/wk. eGFR=28, WBC=2.8, ALT=55.</div>
+<p>Node 1: eGFR &lt; 30? &rarr; YES &rarr; <span class="a">HARD STOP: MTX contraindicated. Order blocked.</span></p>
+<p>Tree stops at first node — most dangerous condition checked first.</p>
+
+<h1>Exercise 5: Alert Tier Classification</h1>
+<table><tr><th>Alert</th><th>Tier</th></tr>
+<tr><td>Doxycycline in pregnancy (14wk)</td><td class="a">Tier 1 Hard Stop</td></tr>
+<tr><td>Ramipril + sacubitril/valsartan</td><td class="a">Tier 1 Hard Stop</td></tr>
+<tr><td>Metoclopramide in 78yo (Beers)</td><td class="a">Tier 2 Interruptive</td></tr>
+<tr><td>Atorvastatin — LFTs overdue 12mo</td><td class="a">Tier 3 Advisory</td></tr>
+<tr><td>Omeprazole — formulary alternative</td><td class="a">Tier 4 Passive</td></tr></table>
+
+<h1>Exercise 6: Alert Design Critique</h1>
+<p><b>Alert A:</b> "WARNING: Potential medication issue. Review medications." &rarr; <span class="a">0 of 5 qualities</span></p>
+<p><b>Alert B:</b> "TIER 2: Carbamazepine + OCP. CYP3A4 induction. Action: barrier contraception or levetiracetam." &rarr; <span class="a">All 5 qualities</span></p>
+
+<h1>Exercise 7: Alert Fatigue Solutions</h1>
+<table><tr><th>Problem</th><th>Solution</th></tr>
+<tr><td>80+ alerts/shift</td><td>4-tier severity hierarchy</td></tr>
+<tr><td>Fires for all patients regardless</td><td>Patient-specific triggers</td></tr>
+<tr><td>Vague wording</td><td>Actionable text</td></tr>
+<tr><td>Same alert repeats 6 times</td><td>Time-limited suppression</td></tr>
+<tr><td>Wrong role receives alert</td><td>Role-based customisation</td></tr></table>
+
+<h1>Exercise 8: CDSS Evaluation Metrics</h1>
+<div class="sc"><b>Data:</b> 1,200 alerts. 180 TP. 1,020 FP. 30 FN. Override: 88%.</div>
+<table><tr><th>Metric</th><th>Result</th></tr>
+<tr><td>PPV</td><td class="a">15%</td></tr><tr><td>Sensitivity</td><td class="a">86%</td></tr></table>
+<p><b>Interpretation:</b> High sensitivity but terrible PPV (85% false alarms) drives 88% override rate.</p>
+<p><b>Action:</b> Redesign triggers for patient-specificity. Present to P&amp;T Committee.</p>
+
+<h1>Final Challenge: Integrated Scenario</h1>
+<div class="sc"><b>Patient:</b> Omar, 72M. CKD 3b (eGFR 35), AF on apixaban, metformin. Orders: Levofloxacin 750mg, Insulin glargine, Tramadol 50mg.</div>
+<table><tr><th>Question</th><th>Answer</th></tr>
+<tr><td>Levofloxacin tier</td><td class="a">Tier 2 — reduce to 500mg</td></tr>
+<tr><td>Tramadol override response</td><td class="a">Contact resident, explain, request documentation</td></tr>
+<tr><td>Metformin not flagged</td><td class="a">False Negative — most dangerous error</td></tr>
+<tr><td>Levofloxacin IF/ELSE</td><td class="a">IF eGFR&lt;20: Hard Stop &rarr; ELSE IF 20-49: reduce &rarr; ELSE: routine</td></tr>
+<tr><td>Which component failed?</td><td class="a">Processing Engine / Knowledge Base — missing or misconfigured rule</td></tr></table>
+
+<div class="ft">CDSS Applied Module &middot; Informatics in Pharmacy Practice &middot; Dr. Samar J. Melhem &middot; University of Jordan &middot; ${new Date().getFullYear()}</div>
+</body></html>`;
+  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='CDSS_Applied_Module_Material.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(a.href);
+}
+
+if(location.hash==='#start')launch();
+</script>
+</body>
+</html>
